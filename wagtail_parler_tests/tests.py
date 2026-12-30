@@ -13,7 +13,9 @@ from django.http import HttpResponse
 from django.test import Client
 from django.test import TestCase
 from django.test.utils import override_settings
+from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import override
 
 # Third Party
 from bs4 import BeautifulSoup
@@ -540,6 +542,7 @@ class WagtailParlerSnippetsTests(WagtailParlerBaseTests, TestCase):
         langs = [lang.text.strip() for lang in untranslated]
         self.assertEqual(langs, ["EN", "ES"])
 
+    @override("fr")
     def test_preview_locale_dependent_update_existing(self) -> None:
         """checks that preview display correct localized version of the instance"""
         jelly = Food.objects.get(pk=1)
@@ -563,11 +566,16 @@ class WagtailParlerSnippetsTests(WagtailParlerBaseTests, TestCase):
         self.assertTrue(resp.json()["is_available"])
         resp = self.client.get(preview_url, data)
         self.assertContains(resp, "<h1>Jelly updated</h1>", count=1, status_code=200)
+        self.assertContains(resp, "<label>Yes</label>")
+        self.assertContains(resp, '<html lang="en">')
+        self.assertEqual(get_language(), "fr")
 
         data["wagtail_parler_locale_tab"] = "fr"
         resp = self.client.post(preview_url, data)
         resp = self.client.get(preview_url, data)
         self.assertContains(resp, "<h1>Gelée modifiée</h1>", count=1, status_code=200)
+        self.assertContains(resp, "<label>Oui</label>")
+        self.assertContains(resp, '<html lang="fr">')
 
         data["wagtail_parler_locale_tab"] = "es"
         resp = self.client.post(preview_url, data)
