@@ -3,10 +3,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from django.http import HttpRequest
+from django.template.response import TemplateResponse
+from django.utils.translation import override
+
 from modelcluster.models import get_serializable_data_for_fields
 from modelcluster.models import model_from_serializable_data
 from parler.cache import IsMissing
 from parler.models import TranslatableModel
+from wagtail.models import PreviewableMixin
 
 if TYPE_CHECKING:
     from typing import Dict
@@ -28,6 +33,19 @@ def is_cluster_manager(rel: "Manager") -> bool:
     generated dynamically. So we test if we had a specific method from this manager
     """
     return hasattr(rel, "_get_cluster_related_objects")
+
+
+class ParlerPreviewableMixin(PreviewableMixin):
+    """Render the whole preview in the language selected on the Parler model."""
+
+    def serve_preview(self, request: HttpRequest, mode_name: str) -> TemplateResponse:
+        language = self.get_current_language()
+        with override(language):
+            request.LANGUAGE_CODE = language
+            response = super().serve_preview(request, mode_name)
+            # Wagtail normally renders the template after serve_preview returns,
+            # when the language override would no longer apply.
+            return response.render()
 
 
 class WagtailParlerModel(TranslatableModel):

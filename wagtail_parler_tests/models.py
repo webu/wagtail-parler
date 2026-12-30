@@ -12,10 +12,10 @@ from wagtail.admin.panels import FieldPanel
 from wagtail.admin.panels import InlinePanel
 from wagtail.admin.panels import ObjectList
 from wagtail.fields import StreamField
-from wagtail.models import PreviewableMixin
 from wagtail.models import RevisionMixin
 
 # wagtail / parler
+from wagtail_parler.models import ParlerPreviewableMixin
 from wagtail_parler.models import WagtailParlerModel
 
 
@@ -23,7 +23,7 @@ class QABlock(blocks.StructBlock):
     text = blocks.TextBlock(label="Question")
 
 
-class BaseFood(RevisionMixin, PreviewableMixin, WagtailParlerModel):
+class BaseFood(RevisionMixin, ParlerPreviewableMixin, WagtailParlerModel):
     yum_rating = models.PositiveSmallIntegerField(
         verbose_name=_("Score de miam"), blank=False, null=False
     )

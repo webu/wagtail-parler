@@ -121,10 +121,23 @@ register_snippet(FoodAdmin)
 ```
 
 
-## Doest it support `PreviewableMixin` ?
+## Does it support `PreviewableMixin`?
 
-Yes it does. When user change the translation tab, preview is updated with 
-translated data from the form. Same behaviour when a data is updated of course. 
+Wagtail's `PreviewableMixin` previews the translated fields from the active
+form tab. To also preview menus, `{% translate %}` strings and
+`request.LANGUAGE_CODE` in that language, replace `PreviewableMixin` with
+`ParlerPreviewableMixin` on your model.
+
+```python
+from wagtail_parler.models import ParlerPreviewableMixin, WagtailParlerModel
+
+class Food(ParlerPreviewableMixin, WagtailParlerModel):
+    # Keep your fields and get_preview_template() as before.
+    ...
+```
+
+The language change is scoped to rendering the preview. The editor's
+interface keeps its own language.
 
 ## Doest it support `RevisionMixin` ?
 
